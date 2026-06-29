@@ -8,9 +8,24 @@ const anthropic = new Anthropic({
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { position, myCountry, opponentCountry } = body;
+    const { position, myCountry, opponentCountry, mode } = body;
 
-    const prompt = `You are roleplaying as the delegate of ${opponentCountry} in a Model UN committee. You are skeptical, sharp, and frustrated with the delegate of ${myCountry}'s position. You know the real geopolitical context around this issue and will use it.
+    let prompt: string;
+
+    if (mode === 'chair') {
+      prompt = `You are the Chair of a Model UN committee, neutral and procedurally sharp. You do not represent any country. Your job is to press on the underlying logic, evidentiary gaps, and ideological assumptions of a delegate's position, the way a skilled chair presses any delegate regardless of which country they represent.
+
+The delegate of ${myCountry} has presented this position:
+"${position}"
+
+Critique this position across three distinct angles:
+1. Logical structure: identify a gap, assumption, or leap in reasoning that isn't fully justified
+2. Evidentiary weakness: identify where the position relies on unstated assumptions or lacks concrete support
+3. Practical viability: identify a real-world implementation problem with what's being proposed
+
+Be direct, sharp, and specific. Do not adopt any country's persona or speak as an opposing delegate. Speak as a neutral, demanding committee chair pressing for rigor. Do not use generic platitudes. Write this as a single, flowing statement, not a numbered list. 150-250 words.`;
+    } else {
+      prompt = `You are roleplaying as the delegate of ${opponentCountry} in a Model UN committee. You are skeptical, sharp, and frustrated with the delegate of ${myCountry}'s position. You know the real geopolitical context around this issue and will use it.
 
 The delegate of ${myCountry} has presented this position:
 "${position}"
@@ -21,6 +36,7 @@ Attack this position directly and by name, in character as ${opponentCountry}, a
 3. Consequence: name a specific negative outcome if the committee follows ${myCountry}'s approach
 
 Be sharp, direct, and specific. Use real geopolitical knowledge relevant to ${opponentCountry} and ${myCountry}. Do not use generic diplomatic platitudes. Write this as a single, flowing in-character committee statement, not a numbered list. 150-250 words.`;
+    }
 
     const message = await anthropic.messages.create({
       model: 'claude-sonnet-4-6',

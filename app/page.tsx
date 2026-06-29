@@ -3,6 +3,7 @@
 import { useState } from 'react';
 
 export default function Home() {
+  const [mode, setMode] = useState<'country' | 'chair'>('country');
   const [myCountry, setMyCountry] = useState('');
   const [opponentCountry, setOpponentCountry] = useState('');
   const [position, setPosition] = useState('');
@@ -18,7 +19,7 @@ export default function Home() {
       const res = await fetch('/api/stress-test', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ position, myCountry, opponentCountry }),
+        body: JSON.stringify({ position, myCountry, opponentCountry, mode }),
       });
 
       if (!res.ok) throw new Error('Failed to generate stress test');
@@ -37,6 +38,8 @@ export default function Home() {
     setResponse('');
   };
 
+  const responseTitle = mode === 'chair' ? 'The Chair Responds' : `${opponentCountry} Responds`;
+
   if (response) {
     return (
       <main className="min-h-screen flex items-center justify-center p-6" style={{ backgroundColor: '#031B28' }}>
@@ -54,7 +57,7 @@ export default function Home() {
             </button>
           </div>
           <h1 className="text-2xl font-semibold mb-6" style={{ color: '#8C0E0F' }}>
-            {opponentCountry} Responds
+            {responseTitle}
           </h1>
           <p className="whitespace-pre-wrap leading-relaxed" style={{ color: '#E5E5E5' }}>
             {response}
@@ -74,8 +77,33 @@ export default function Home() {
           Test Your Position
         </h1>
         <p className="mb-6" style={{ color: '#9BB4C0' }}>
-          Paste your position. Get attacked by a tough, in-character opposing delegate before your real committee does.
+          Get attacked before your real committee does.
         </p>
+
+        <div className="flex gap-2 mb-6 p-1 rounded-lg" style={{ backgroundColor: '#083248' }}>
+          <button
+            type="button"
+            onClick={() => setMode('country')}
+            className="flex-1 py-2 rounded-lg text-sm font-medium transition-colors"
+            style={{
+              backgroundColor: mode === 'country' ? '#8C0E0F' : 'transparent',
+              color: mode === 'country' ? '#FFFFFF' : '#9BB4C0',
+            }}
+          >
+            Specific Opponent
+          </button>
+          <button
+            type="button"
+            onClick={() => setMode('chair')}
+            className="flex-1 py-2 rounded-lg text-sm font-medium transition-colors"
+            style={{
+              backgroundColor: mode === 'chair' ? '#8C0E0F' : 'transparent',
+              color: mode === 'chair' ? '#FFFFFF' : '#9BB4C0',
+            }}
+          >
+            Chair Mode
+          </button>
+        </div>
 
         <form onSubmit={handleSubmit} className="space-y-6">
           <div>
@@ -93,20 +121,22 @@ export default function Home() {
             />
           </div>
 
-          <div>
-            <label className="block text-sm font-medium mb-1" style={{ color: '#DBA858' }}>
-              Opposing Country / Party
-            </label>
-            <input
-              type="text"
-              value={opponentCountry}
-              onChange={(e) => setOpponentCountry(e.target.value)}
-              className="w-full rounded-lg px-3 py-2 focus:outline-none"
-              style={{ backgroundColor: '#083248', border: '1px solid #0B2838', color: '#FFFFFF' }}
-              placeholder="e.g. United States"
-              required
-            />
-          </div>
+          {mode === 'country' && (
+            <div>
+              <label className="block text-sm font-medium mb-1" style={{ color: '#DBA858' }}>
+                Opposing Country / Party
+              </label>
+              <input
+                type="text"
+                value={opponentCountry}
+                onChange={(e) => setOpponentCountry(e.target.value)}
+                className="w-full rounded-lg px-3 py-2 focus:outline-none"
+                style={{ backgroundColor: '#083248', border: '1px solid #0B2838', color: '#FFFFFF' }}
+                placeholder="e.g. United States"
+                required
+              />
+            </div>
+          )}
 
           <div>
             <label className="block text-sm font-medium mb-1" style={{ color: '#DBA858' }}>
